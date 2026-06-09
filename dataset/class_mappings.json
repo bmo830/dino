@@ -1,0 +1,58 @@
+{
+  "task_to_id": {
+    "handover": 0,
+    "flipcup": 1
+  },
+  "id_to_task": {
+    "0": "handover",
+    "1": "flipcup"
+  },
+  "subtask_to_id": {
+    "approach_object": 0,
+    "grasp_object": 1,
+    "transport_to_center": 2,
+    "object_handover": 3,
+    "transport_to_goal": 4,
+    "release_object": 5
+  },
+  "id_to_subtask": {
+    "0": "approach_object",
+    "1": "grasp_object",
+    "2": "transport_to_center",
+    "3": "object_handover",
+    "4": "transport_to_goal",
+    "5": "release_object"
+  },
+  "subtasks": [
+    {
+      "id": 0,
+      "name": "approach_object",
+      "display_name": "Approach object"
+    },
+    {
+      "id": 1,
+      "name": "grasp_object",
+      "display_name": "Grasp object"
+    },
+    {
+      "id": 2,
+      "name": "transport_to_center",
+      "display_name": "Transport to center"
+    },
+    {
+      "id": 3,
+      "name": "object_handover",
+      "display_name": "Object handover"
+    },
+    {
+      "id": 4,
+      "name": "transport_to_goal",
+      "display_name": "Transport to goal"
+    },
+    {
+      "id": 5,
+      "name": "release_object",
+      "display_name": "Release object"
+    }
+  ]
+}
