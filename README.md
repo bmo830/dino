@@ -34,36 +34,36 @@ GPU + CUDA-enabled PyTorch is recommended.
 
 ## Training
 
-Common settings used in all experiments below:
-- **50 epochs**, batch size 32
-- Full augmentation enabled (rotation, translation, scale, shear, perspective,
+**All five configurations below use exactly the same hyperparameters** for a
+fair comparison:
+- 50 epochs, batch size 32
+- Learning rate `1e-4`
+- Same augmentation set (rotation, translation, scale, shear, perspective,
   color jitter, blur, sharpness, autocontrast)
-- Learning rate `1e-3` for frozen-encoder configs and CNN; `1e-4` for
-  unfrozen-encoder configs
+
+The only thing that differs between configs is the **model** and whether the
+backbone encoder is **frozen** or **unfrozen** (`--unfreeze_encoder`).
 
 Per-epoch `real_test` accuracy is logged into `history.csv` automatically.
 
-### 1) DINOv3 (frozen, recommended baseline)
+### 1) DINOv3 — frozen encoder
 ```bash
 python train_dino_classifier.py \
   --data_root ./dataset --output_dir ./checkpoints/dino_frozen \
   --train_split train --val_split val --test_split test --realtest_split real_test \
-  --epochs 50 --batch_size 32 --learning_rate 1e-3 \
+  --epochs 50 --batch_size 32 --learning_rate 1e-4 \
   --augment \
-  --aug_rotate_deg 15 \
-  --aug_translate_x 0.08 --aug_translate_y 0.08 \
-  --aug_scale_min 0.8 --aug_scale_max 1.2 \
-  --aug_shear_deg 8 \
+  --aug_rotate_deg 15 --aug_translate_x 0.08 --aug_translate_y 0.08 \
+  --aug_scale_min 0.8 --aug_scale_max 1.2 --aug_shear_deg 8 \
   --aug_perspective_p 0.5 --aug_perspective_scale 0.1 \
-  --aug_brightness 0.5 --aug_contrast 0.5 \
-  --aug_saturation 0.4 --aug_hue 0.1 \
+  --aug_brightness 0.5 --aug_contrast 0.5 --aug_saturation 0.4 --aug_hue 0.1 \
   --aug_blur_p 0.5 --aug_blur_sigma 3.0 \
   --aug_sharpness_p 0.5 --aug_sharpness_factor 2.0 \
   --aug_autocontrast_p 0.5
 ```
 
-### 2) DINOv3 (unfrozen, best real accuracy)
-Add `--unfreeze_encoder` and lower the learning rate.
+### 2) DINOv3 — unfrozen encoder (expected best)
+Add `--unfreeze_encoder`.
 ```bash
 python train_dino_classifier.py \
   --data_root ./dataset --output_dir ./checkpoints/dino_unfrozen \
@@ -79,15 +79,12 @@ python train_dino_classifier.py \
   --aug_autocontrast_p 0.5
 ```
 
-### 3) ResNet-50 (ImageNet pretrained)
-- frozen (linear probe): omit `--unfreeze_encoder`, use `--learning_rate 1e-3`
-- unfrozen (fine-tune): add `--unfreeze_encoder`, use `--learning_rate 1e-4`
-
+### 3) ResNet-50 (ImageNet pretrained) — frozen encoder
 ```bash
 python train_baseline_classifier.py --model resnet50 --weights imagenet \
   --data_root ./dataset --output_dir ./checkpoints/resnet50_frozen \
   --train_split train --val_split val --test_split test --realtest_split real_test \
-  --epochs 50 --batch_size 32 --learning_rate 1e-3 \
+  --epochs 50 --batch_size 32 --learning_rate 1e-4 \
   --augment \
   --aug_rotate_deg 15 --aug_translate_x 0.08 --aug_translate_y 0.08 \
   --aug_scale_min 0.8 --aug_scale_max 1.2 --aug_shear_deg 8 \
@@ -98,14 +95,28 @@ python train_baseline_classifier.py --model resnet50 --weights imagenet \
   --aug_autocontrast_p 0.5
 ```
 
-For the unfrozen variant: add `--unfreeze_encoder --learning_rate 1e-4` instead.
+### 4) ResNet-50 (ImageNet pretrained) — unfrozen encoder
+```bash
+python train_baseline_classifier.py --model resnet50 --weights imagenet --unfreeze_encoder \
+  --data_root ./dataset --output_dir ./checkpoints/resnet50_unfrozen \
+  --train_split train --val_split val --test_split test --realtest_split real_test \
+  --epochs 50 --batch_size 32 --learning_rate 1e-4 \
+  --augment \
+  --aug_rotate_deg 15 --aug_translate_x 0.08 --aug_translate_y 0.08 \
+  --aug_scale_min 0.8 --aug_scale_max 1.2 --aug_shear_deg 8 \
+  --aug_perspective_p 0.5 --aug_perspective_scale 0.1 \
+  --aug_brightness 0.5 --aug_contrast 0.5 --aug_saturation 0.4 --aug_hue 0.1 \
+  --aug_blur_p 0.5 --aug_blur_sigma 3.0 \
+  --aug_sharpness_p 0.5 --aug_sharpness_factor 2.0 \
+  --aug_autocontrast_p 0.5
+```
 
-### 4) Simple CNN trained from scratch
+### 5) Simple CNN trained from scratch
 ```bash
 python train_baseline_classifier.py --model cnn --weights none \
   --data_root ./dataset --output_dir ./checkpoints/cnn \
   --train_split train --val_split val --test_split test --realtest_split real_test \
-  --epochs 50 --batch_size 32 --learning_rate 1e-3 \
+  --epochs 50 --batch_size 32 --learning_rate 1e-4 \
   --augment \
   --aug_rotate_deg 15 --aug_translate_x 0.08 --aug_translate_y 0.08 \
   --aug_scale_min 0.8 --aug_scale_max 1.2 --aug_shear_deg 8 \
